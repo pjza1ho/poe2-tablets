@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PoE2 석판(서판) 좋은 옵션 & Regex 정리</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #1f242e;
+      --border: #2c3340;
+      --text: #e6e9ef;
+      --muted: #9aa3b2;
+      --accent: #d4a359;
+      --jackpot: #ff6b6b;
+      --jackpot-bg: rgba(255, 107, 107, 0.12);
+      --good: #4ecdc4;
+      --good-bg: rgba(78, 205, 196, 0.12);
+      --synergy: #7aa2f7;
+      --synergy-bg: rgba(122, 162, 247, 0.12);
+      --combo: #c792ea;
+      --combo-bg: rgba(199, 146, 234, 0.12);
+      --regex: #f6c177;
+      --regex-bg: rgba(246, 193, 119, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-box input {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      width: 260px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: #444d5e;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #111318;
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .regex-box {
+      background: #12151c;
+      border: 1px solid rgba(246, 193, 119, 0.35);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .regex-box-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--regex);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .regex-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .regex-row {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .regex-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .regex-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .regex-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+      color: #ffe2a8;
+      word-break: break-all;
+    }
+
+    .regex-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-jackpot { color: var(--jackpot); background: var(--jackpot-bg); border: 1px solid rgba(255,107,107,0.3); }
+    .badge-good { color: var(--good); background: var(--good-bg); border: 1px solid rgba(78,205,196,0.3); }
+    .badge-synergy { color: var(--synergy); background: var(--synergy-bg); border: 1px solid rgba(122,162,247,0.3); }
+    .badge-combo { color: var(--combo); background: var(--combo-bg); border: 1px solid rgba(199,146,234,0.3); }
+    .badge-regex { color: var(--regex); background: var(--regex-bg); border: 1px solid rgba(246,193,119,0.35); }
+
+    .group {
+      margin-bottom: 14px;
+    }
+
+    .group:last-child {
+      margin-bottom: 0;
+    }
+
+    .group-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mod-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mod-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mod-item:hover {
+      border-color: #465063;
+    }
+
+    .mod-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mod-ko {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .mod-en {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .unverified {
+      color: #f0b464;
+      font-size: 0.75rem;
+      font-weight: 400;
+      margin-left: 6px;
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .copy-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .copy-btn.copied {
+      color: #111318;
+      background: var(--good);
+      border-color: var(--good);
+    }
+
+    .note-box {
+      background: rgba(212, 163, 89, 0.08);
+      border: 1px solid rgba(212, 163, 89, 0.35);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: #e6d5b8;
+      margin-top: 8px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 30px;
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .mod-item, .regex-row { flex-direction: column; align-items: flex-start; }
+      .search-box input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>PoE2 석판(서판) 좋은 옵션 &amp; Regex 정리</h1>
+        <p>Maxroll Tablet Farming Strategy (1.0) 원문 1:1 매칭 + 거래소/정규식 검색어 복사</p>
+      </div>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="옵션·Regex 검색 (예: allo, rity, 공물...)">
+      </div>
+    </header>
+
+    <div class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="all">전체 보기</button>
+      <button class="tab-btn" data-tab="common">공통</button>
+      <button class="tab-btn" data-tab="ritual">의식</button>
+      <button class="tab-btn" data-tab="delirium">환영</button>
+      <button class="tab-btn" data-tab="breach">균열</button>
+      <button class="tab-btn" data-tab="temple">사원</button>
+      <button class="tab-btn" data-tab="abyss">심연</button>
+      <button class="tab-btn" data-tab="expedition">탐험</button>
+    </div>
+
+    <div id="content"></div>
+    <div id="empty" class="empty">검색 결과가 없습니다.</div>
+  </div>
+
+  <script>
+    const DATA = [
+      {
+        id: 'common',
+        title: '공통 옵션 (모든 서판 범용)',
+        subtitle: '2개',
+        groups: [
+          {
+            label: '범용 옵션',
+            badge: 'good',
+            badgeText: '공통',
+            items: [
+              { ko: '지도에 무작위 속성 부여 1개 추가', en: 'Map has 1 additional Map modifier' },
+              { ko: '지도에 탈주 유배자 추가 1명이 서식', en: 'Map is inhabited by 1 additional Rogue Exile' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'ritual',
+        title: '1. 의식 서판 (Ritual Tablet)',
+        subtitle: '총 5개 · Regex 2개',
+        regexes: [
+          {
+            label: 'Regex 1 (먼저 사용)',
+            code: '"allo|l fa"',
+            desc: '헌정품 무작위 변경 1~3회 추가 허용 / 헌정품이 징조일 확률 증가 필터링'
+          },
+          {
+            label: 'Regex 2 (1번 다음 사용 — AND 조합)',
+            code: '"rri" "^rer"',
+            desc: '보류 공물 감소 + 무작위 변경 공물 감소 동시 보유 필터링'
+          }
+        ],
+        groups: [
+          {
+            label: '잭팟 옵션 (Jackpot modifier) — 1개',
+            badge: 'jackpot',
+            badgeText: '잭팟',
+            items: [
+              { ko: '지도 내 의식 제단이 헌정품 무작위 변경 추가 (1–3)회 허용', en: 'Ritual Altars in Map allow rerolling Favours 1-3 additional times' }
+            ]
+          },
+          {
+            label: '좋은 옵션 (Good modifier) — 1개',
+            badge: 'good',
+            badgeText: '좋음',
+            items: [
+              { ko: '지도 내 의식 헌정품이 징조일 확률 (35–70)% 증가', en: 'Ritual Favours in Map have % Increased chance to be Omens' }
+            ]
+          },
+          {
+            label: '시너지 조합 (Good modifiers when paired with the above modifiers/each other) — 3개',
+            badge: 'synergy',
+            badgeText: '시너지',
+            items: [
+              { ko: '지도 내 의식 제단에서 헌정품을 보류하는 데 소모되는 공물 점수 (30–20)% 감소', en: 'Deferring Favours at Ritual Altars in Map costs % reduced Tribute' },
+              { ko: '지도 내 의식 제단에서 헌정품을 무작위 변경하는 데 소모되는 공물 점수 (30–20)% 감소', en: 'Rerolling Favours at Ritual Altars in Map costs % reduced Tribute' },
+              { ko: '지도 내 의식 제단에서 희생되는 몬스터가 주는 공물 점수 (18–30)% 증가', en: 'Monsters Sacrificed at Ritual Altars in Map grant % increased Tribute' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'delirium',
+        title: '2. 환영 서판 (Delirium Tablet)',
+        subtitle: '총 6개 · 가이드 Regex 없음',
+        groups: [
+          {
+            label: '조합 대상 옵션 (Look for a combination of the following modifiers) — 6개',
+            badge: 'good',
+            badgeText: '조합 대상',
+            items: [
+              { ko: '지도에서 발견하는 복제된 영토 파편의 중첩 개수 (15—30)% 증가', en: 'Increased Stack size of Simulacrum Splinters found in Map' },
+              { ko: '지도 내 환영 안개에서 분열의 거울 생성 증가', en: 'Delirium Fog in Map spawns % Increased Fracturing Mirrors', note: '정확한 수치·한글 문구 미확인' },
+              { ko: '지역 내 환영 인카운터에서 고유 보스가 등장할 확률 증가', en: 'Delirium encounters in area are % more likely to spawn a Unique Boss', note: '정확한 수치·한글 문구 미확인' },
+              { ko: '지도 내 환영 안개에서 거울 파편 생성 증가', en: 'Delirium Fog in Map spawns % Increased Mirror Shards', note: '정확한 수치·한글 문구 미확인' },
+              { ko: '몬스터의 효율 (10—15)% 증가', en: 'Monsters have % Increased Effectiveness' },
+              { ko: '지도에 희귀 몬스터 수 (25—35)% 증가', en: 'Map has % Increased number of Rare monsters' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'breach',
+        title: '3. 균열 서판 (Breach Tablet)',
+        subtitle: '총 6개 항목 · Regex 2개',
+        regexes: [
+          {
+            label: 'Regex 1 (먼저 사용)',
+            code: '"wh|(5\d|60)(.eb|(5\d|60)(.ts f"',
+            desc: '안정화 시 희귀 2마리 추가 / Hiveblood 50%+ / Wombgifts 50%+ 필터링'
+          },
+          {
+            label: 'Regex 2 (1번 다음 사용 — AND 조합)',
+            code: '"eb" "ts f"',
+            desc: 'Hiveblood 수량 증가 + Wombgifts 수량 증가 동시 보유 필터링'
+          }
+        ],
+        groups: [
+          {
+            label: '잭팟 옵션 (Jackpot modifier) — 1개',
+            badge: 'jackpot',
+            badgeText: '잭팟',
+            items: [
+              { ko: '지도 내 불안정한 균열이 안정화되면 희귀 몬스터 (1—2)마리를 추가로 생성함', en: 'Unstable Breaches in Map spawn 2 additional Rare monsters when stabilised', note: '가이드 기준 2마리' }
+            ]
+          },
+          {
+            label: '시너지 조합 (Good when paired with the above modifier) — 3개',
+            badge: 'synergy',
+            badgeText: '시너지',
+            items: [
+              { ko: '지도 내 희귀 균열 몬스터의 효율 (5—20)% 증가', en: 'Increased Effectiveness of Rare Breach monsters in Map' },
+              { ko: '몬스터의 효율 (10—15)% 증가', en: 'Monsters have % Increased Effectiveness' },
+              { ko: '지도에서 발견하는 아이템 희귀도 (8—12)% 증가', en: 'Increased Rarity of Items found in Map' }
+            ]
+          },
+          {
+            label: '단독 좋은 옵션 (Good modifier on its own) — 1개 (높은 수치일 때)',
+            badge: 'good',
+            badgeText: '단독 좋음',
+            items: [
+              { ko: '지도에서 발견하는 Hiveblood 수량 증가 또는 Wombgifts 수량 증가', en: 'A high-roll of "% Increased Quantity of Hiveblood found in Map" or "% Increased Quantity of Wombgifts found in Map"', note: '정확한 한글 문구 미확인' }
+            ]
+          },
+          {
+            label: '좋은 조합 (Good combination) — 1세트 (2개 동시)',
+            badge: 'combo',
+            badgeText: '세트 조합',
+            items: [
+              { ko: '지도에서 발견하는 Hiveblood 수량 증가 + 지도에서 발견하는 Wombgifts 수량 증가', en: '"% Increased Quantity of Hiveblood found in Map" and "% Increased Quantity of Wombgifts found in Map"', note: '정확한 한글 문구 미확인' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'temple',
+        title: '4. 사원 서판 (Temple Tablet)',
+        subtitle: '총 3개 · Regex 1개',
+        regexes: [
+          {
+            label: 'Regex',
+            code: '"o g|^uniq"',
+            desc: '바알 등대 추가 수정 확률 / 고유 몬스터 희귀 속성 1개 추가 필터링'
+          }
+        ],
+        groups: [
+          {
+            label: '잭팟 옵션 (Jackpot modifier) — 1개',
+            badge: 'jackpot',
+            badgeText: '잭팟',
+            items: [
+              { ko: '지도 내 바알 등대에서 (5—10)% 확률로 수정 1개 추가 획득', en: '% chance to gain an additional Crystal from Vaal Beacons in Map' }
+            ]
+          },
+          {
+            label: '좋은 옵션 (Good modifier) — 1개',
+            badge: 'good',
+            badgeText: '좋음',
+            items: [
+              { ko: '고유 몬스터가 속성 1개 추가 보유', en: 'Unique monsters have an additional Rare modifier' }
+            ]
+          },
+          {
+            label: '시너지 조합 (Good when paired with the above modifier) — 1개',
+            badge: 'synergy',
+            badgeText: '시너지',
+            items: [
+              { ko: '(10—25)% 확률로 지도에 바알 등대 고유 몬스터 추가', en: '% chance to add a Vaal Beacon Unique Monster to the Map' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'abyss',
+        title: '5. 심연 서판 (Abyss Tablet)',
+        subtitle: '총 8개 (좋은 옵션 2 + 시너지 6) · Regex 2개',
+        regexes: [
+          {
+            label: 'Regex 1 (먼저 사용)',
+            code: '"nh|t,|ead"',
+            desc: '심연 지하 확률 / 닫힌 구덩이당 효율 / 탈주 유배자 1명 추가 필터링'
+          },
+          {
+            label: 'Regex 2 (1번 다음 사용 — AND 조합)',
+            code: '"rity$" "r of ra"',
+            desc: '희귀 몬스터 수 증가 + 몬스터 희귀도 증가 동시 보유 필터링'
+          }
+        ],
+        groups: [
+          {
+            label: '좋은 옵션 (Good Modifier) — 2개',
+            badge: 'good',
+            badgeText: '좋음',
+            items: [
+              { ko: '지도 내 심연이 심연 지하로 이어질 확률 (10—20)% 증가', en: 'Abysses in Map have % Increased chance to Lead to an Abyssal Depths' },
+              { ko: '닫은 구덩이 하나당 심연 몬스터의 효율 (8—12)%씩, 최대 100%까지 증가', en: 'Abyssal monsters have % increased Effectiveness for each closed Pit, up to 100%' }
+            ]
+          },
+          {
+            label: '시너지 조합 (Good when paired with the above modifiers) — 6개',
+            badge: 'synergy',
+            badgeText: '시너지',
+            items: [
+              { ko: '몬스터의 효율 (10—15)% 증가', en: 'Monsters have % Increased Effectiveness' },
+              { ko: '지도에서 발견하는 아이템 희귀도 (8—12)% 증가', en: 'Increased Rarity of Items found in Map' },
+              { ko: '지도에 (20—40)% 확률로 심연 4개 추가 등장', en: 'Map has % chance to contain four additional Abysses' },
+              { ko: '지도에 희귀 몬스터 수 (25—35)% 증가', en: 'Map has % Increased Number of Rare Monsters' },
+              { ko: '지도의 몬스터 희귀도 (15—20)% 증가', en: 'Map has % Increased Monster Rarity' },
+              { ko: '지도 내 심연 몬스터가 심연 속성을 보유할 확률 (20—30)% 증가', en: 'Increased chance for Abyssal Monsters in Map to have Abyssal Modifiers' }
+            ]
+          }
+        ],
+        note: '<strong>잭팟 조합 안내:</strong> 4번(<code>지도에 희귀 몬스터 수 (25—35)% 증가</code>) + 5번(<code>지도의 몬스터 희귀도 (15—20)% 증가</code>) 동시 부착 시 잭팟 조합이며, 여기에 위 <strong>좋은 옵션 2개 중 하나</strong>가 함께 붙으면 가격이 훨씬 비싸집니다.'
+      },
+      {
+        id: 'expedition',
+        title: '6. 탐험 서판 (Expedition Tablet)',
+        subtitle: '총 6개 · Regex 1개',
+        regexes: [
+          {
+            label: 'Regex',
+            code: '"ndo|ant$"',
+            desc: '탈주 유배자 1명 추가 / 추가 베리시움 잔재 확률 필터링'
+          }
+        ],
+        groups: [
+          {
+            label: '잭팟 옵션 (Jackpot Modifier) — 1개',
+            badge: 'jackpot',
+            badgeText: '잭팟',
+            items: [
+              { ko: '탐험에서 추가 베리시움 잔재가 등장할 확률 +30-40%', en: 'Expeditions have +30-40% Surpassing Chance to Contain an Additional Verisium Remnant', note: '정확한 한글 문구 미확인' }
+            ]
+          },
+          {
+            label: '함께 붙으면 좋은 옵션 (Pairs well with) — 1개',
+            badge: 'good',
+            badgeText: '좋음',
+            items: [
+              { ko: '지도 내 베리시움 잔재에 룬 문자 속성 추가 확률 +(25—35)%', en: 'Verisium Remnants have +(25—35)% chance to add an additional Runic Modifier in Map', note: '정확한 한글 문구 미확인' }
+            ]
+          },
+          {
+            label: '시너지 조합 (Good when paired with the above modifier) — 4개',
+            badge: 'synergy',
+            badgeText: '시너지',
+            items: [
+              { ko: '몬스터의 효율 (10—15)% 증가', en: 'Monsters have % Increased Effectiveness' },
+              { ko: '지도에서 발견하는 아이템 희귀도 (8—12)% 증가', en: 'Increased Rarity of Items found in Map' },
+              { ko: '지도의 몬스터 희귀도 (15—20)% 증가', en: 'Map has % Increased Monster Rarity' },
+              { ko: '지도에 희귀 몬스터 수 (25—35)% 증가', en: 'Map has % Increased number of Rare monsters' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const VALID_TABS = new Set(['all', ...DATA.map(d => d.id)]);
+
+    function getTabFromHash() {
+      const hash = window.location.hash.replace('#', '').toLowerCase();
+      return VALID_TABS.has(hash) ? hash : 'all';
+    }
+
+    let activeTab = getTabFromHash();
+    const contentEl = document.getElementById('content');
+    const emptyEl = document.getElementById('empty');
+    const searchInput = document.getElementById('searchInput');
+
+    function syncTabButtons() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === activeTab);
+      });
+    }
+
+    function setTab(tabId, updateHash = true) {
+      activeTab = VALID_TABS.has(tabId) ? tabId : 'all';
+      syncTabButtons();
+      if (updateHash) {
+        const nextHash = activeTab === 'all' ? '' : `#${activeTab}`;
+        if (window.location.hash !== nextHash) {
+          history.replaceState(null, '', nextHash || window.location.pathname + window.location.search);
+        }
+      }
+      render();
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      contentEl.innerHTML = '';
+      let visibleCount = 0;
+
+      DATA.forEach(sec => {
+        if (activeTab !== 'all' && sec.id !== activeTab) return;
+
+        const filteredRegexes = (sec.regexes || []).filter(r => {
+          if (!q) return true;
+          return r.code.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q) || r.label.toLowerCase().includes(q) || sec.title.toLowerCase().includes(q);
+        });
+
+        const filteredGroups = sec.groups.map(g => {
+          const items = g.items.filter(it => {
+            if (!q) return true;
+            return it.ko.toLowerCase().includes(q) || it.en.toLowerCase().includes(q) || sec.title.toLowerCase().includes(q);
+          });
+          return { ...g, items };
+        }).filter(g => g.items.length > 0);
+
+        if (filteredGroups.length === 0 && filteredRegexes.length === 0) return;
+        visibleCount++;
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.id = sec.id;
+
+        let html = `
+          <div class="card-header">
+            <div class="card-title">${sec.title}</div>
+            <span style="font-size:0.8rem;color:var(--muted);">${sec.subtitle}</span>
+          </div>
+        `;
+
+        if (filteredRegexes.length > 0) {
+          html += `
+            <div class="regex-box">
+              <div class="regex-box-title">
+                <span class="badge badge-regex">REGEX</span>
+                <span>인벤토리/정규식 검색어 (2개면 1번 먼저 → 2번 순서)</span>
+              </div>
+              <div class="regex-rows">
+                ${filteredRegexes.map(r => `
+                  <div class="regex-row">
+                    <div class="regex-meta">
+                      <span class="regex-label">${r.label}</span>
+                      <code class="regex-code">${r.code}</code>
+                      <span class="regex-desc">${r.desc}</span>
+                    </div>
+                    <button class="copy-btn" data-copy="${r.code.replace(/"/g, '&quot;')}">Regex 복사</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        filteredGroups.forEach(g => {
+          html += `
+            <div class="group">
+              <div class="group-title">
+                <span class="badge badge-${g.badge}">${g.badgeText}</span>
+                <span>${g.label}</span>
+              </div>
+              <ul class="mod-list">
+                ${g.items.map(it => `
+                  <li class="mod-item">
+                    <div class="mod-text">
+                      <span class="mod-ko">${it.ko}${it.note ? `<span class="unverified">(${it.note})</span>` : ''}</span>
+                      <span class="mod-en">${it.en}</span>
+                    </div>
+                    <button class="copy-btn" data-copy="${it.ko.replace(/"/g, '&quot;')}">복사</button>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          `;
+        });
+
+        if (sec.note && (!q || sec.note.toLowerCase().includes(q))) {
+          html += `<div class="note-box">${sec.note}</div>`;
+        }
+
+        card.innerHTML = html;
+        contentEl.appendChild(card);
+      });
+
+      emptyEl.style.display = visibleCount === 0 ? 'block' : 'none';
+
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const text = btn.getAttribute('data-copy');
+          navigator.clipboard.writeText(text).then(() => {
+            btn.textContent = '복사됨';
+            btn.classList.add('copied');
+            setTimeout(() => {
+              btn.textContent = btn.textContent.includes('Regex') ? 'Regex 복사' : '복사';
+              btn.classList.remove('copied');
+            }, 1200);
+          });
+        });
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setTab(btn.getAttribute('data-tab'), true);
+      });
+    });
+
+    window.addEventListener('hashchange', () => {
+      setTab(getTabFromHash(), false);
+    });
+
+    searchInput.addEventListener('input', render);
+
+    syncTabButtons();
+    render();
+  </script>
+</body>
+</html>
